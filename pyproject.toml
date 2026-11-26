@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fang-bounty"
+version = "0.1.0"
+description = "Offline bug-bounty workflow toolkit: scope checks, findings store with dedupe, CVSS scoring, report generation."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Lavish Gangwar" }]
+requires-python = ">=3.11"
+
+[project.scripts]
+fang-bounty = "fang_bounty.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

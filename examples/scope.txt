@@ -1,0 +1,7 @@
+# Example program scope — replace with your program's published scope.
+assets:
+  - *.example.com
+  - api.example.com
+exclusions:
+  - admin.example.com
+  - status.example.com
