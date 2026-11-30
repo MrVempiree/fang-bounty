@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "asset": "api.example.com",
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N",
+      "endpoint": "/v1/users/{id}",
+      "id": 1,
+      "impact": "An authenticated attacker can read other users' profile data (names, email addresses) by guessing user IDs.",
+      "remediation": "Enforce per-object authorization checks: verify the requesting user owns the requested profile before returning it.",
+      "severity": "Medium",
+      "steps": "1. Log in as user A.\n2. Request GET /v1/users/<id of user B> with user A's session.\n3. The response returns user B's profile data.",
+      "title": "IDOR allows reading other users' profiles",
+      "vuln_class": "IDOR"
+    }
+  ]
+}

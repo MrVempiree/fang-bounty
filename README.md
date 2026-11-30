@@ -43,6 +43,7 @@ fang-bounty cvss "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
 # -> 9.8 (Critical)
 
 # Generate a Markdown report
+# (an example store ships in examples/findings.json — try it as-is)
 fang-bounty report --store examples/findings.json --id 1 --output report.md
 
 # Run the 7-question gate

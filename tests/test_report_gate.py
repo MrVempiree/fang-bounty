@@ -1,7 +1,8 @@
+import os
 import unittest
 
 from fang_bounty import gate
-from fang_bounty.findings import Finding
+from fang_bounty.findings import Finding, FindingsStore
 from fang_bounty.report import render_report
 
 
@@ -24,6 +25,21 @@ class TestReport(unittest.TestCase):
         self.assertIn("## Steps to reproduce", text)
         self.assertIn("## Remediation", text)
         self.assertIn("authorized bug-bounty program", text)
+
+    def test_shipped_example_store_renders(self):
+        """The example the README points at (examples/findings.json)
+        must exist, load, and render — it used to be missing entirely."""
+        here = os.path.dirname(__file__)
+        store = FindingsStore.load(
+            os.path.join(here, "..", "examples", "findings.json"))
+        finding = store.get(1)
+        self.assertIsNotNone(finding)
+        text = render_report(finding)
+        self.assertIn("# IDOR allows reading other users' profiles", text)
+        self.assertIn("**Severity:** Medium", text)
+        self.assertIn("5.3", text)
+        self.assertTrue(store.is_duplicate(
+            "api.example.com", "IDOR", "/v1/users/{id}"))
 
 
 class TestGate(unittest.TestCase):
