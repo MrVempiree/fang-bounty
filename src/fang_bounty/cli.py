@@ -69,8 +69,12 @@ def _cmd_report(args: argparse.Namespace) -> int:
         return 1
     text = render_report(finding)
     if args.output:
-        with open(args.output, "w", encoding="utf-8") as fh:
-            fh.write(text)
+        try:
+            with open(args.output, "w", encoding="utf-8") as fh:
+                fh.write(text)
+        except OSError as exc:
+            print(f"error: cannot write report to {args.output}: {exc}", file=sys.stderr)
+            return 1
         print(f"Report written to {args.output}")
     else:
         print(text)

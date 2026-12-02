@@ -50,16 +50,34 @@ def _host_of(target: str) -> str:
     return host
 
 
+def _as_list(value) -> list[str]:
+    """One JSON value -> a list of asset/exclusion strings.
+
+    A bare string is a single asset: iterating it directly would split
+    it into characters (``"*.example.com"`` -> ``"*", ".", "e", ...``),
+    which matched nothing and silently emptied the scope.
+    """
+    if value is None:
+        return []
+    if isinstance(value, str):
+        return [value] if value else []
+    if isinstance(value, list):
+        return [str(v) for v in value]
+    return [str(value)]
+
+
 def parse_scope(text: str) -> Scope:
     """Parse scope *text* (JSON or YAML-like) into a :class:`Scope`."""
     text = text.strip()
     if not text:
         return Scope()
-    if text.startswith("{"):
+    if text.startswith("{") or text.startswith("["):
         data = json.loads(text)
+        if not isinstance(data, dict):
+            raise ValueError("scope JSON must be an object with assets/exclusions")
         return Scope(
-            assets=[str(a) for a in data.get("assets", [])],
-            exclusions=[str(e) for e in data.get("exclusions", [])],
+            assets=_as_list(data.get("assets", [])),
+            exclusions=_as_list(data.get("exclusions", [])),
         )
     return _parse_yaml_like(text)
 

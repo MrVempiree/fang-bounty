@@ -1,9 +1,37 @@
 import os
+import tempfile
 import unittest
 
 from fang_bounty import gate
+from fang_bounty.cli import main as cli_main
 from fang_bounty.findings import Finding, FindingsStore
 from fang_bounty.report import render_report
+
+
+class TestCliReportOutput(unittest.TestCase):
+    def test_report_to_unwritable_output_returns_1_not_a_traceback(self):
+        # Regression: an OSError writing --output escaped as a traceback.
+        with tempfile.TemporaryDirectory() as tmp:
+            store_path = os.path.join(tmp, "findings.json")
+            store = FindingsStore.load(store_path)
+            store.add(Finding(asset="api.example.com", vuln_class="IDOR",
+                              endpoint="/v1/users/{id}", title="t"))
+            # --output points at a directory: open() raises IsADirectoryError.
+            code = cli_main(["report", "--store", store_path, "--id", "1",
+                             "--output", tmp])
+            self.assertEqual(code, 1)
+
+    def test_add_finding_with_invalid_cvss_vector_exits_2(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            store_path = os.path.join(tmp, "findings.json")
+            code = cli_main([
+                "add-finding", "--store", store_path,
+                "--asset", "api.example.com", "--class", "IDOR",
+                "--endpoint", "/v1/users/{id}",
+                "--cvss-vector", "CVSS:3.1/AV:X/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+            ])
+            self.assertEqual(code, 2)
+            self.assertFalse(os.path.exists(store_path))
 
 
 class TestReport(unittest.TestCase):

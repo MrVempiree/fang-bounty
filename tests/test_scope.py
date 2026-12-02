@@ -33,6 +33,20 @@ class TestScopeParsing(unittest.TestCase):
         scope = parse_scope("")
         self.assertFalse(scope.is_in_scope("example.com"))
 
+    def test_string_assets_are_one_asset_not_characters(self):
+        # Regression: a string "assets" value was iterated character by
+        # character, so "*.example.com" became "*", ".", "e", ... and
+        # matched nothing.
+        scope = parse_scope('{"assets": "*.example.com", "exclusions": "admin.example.com"}')
+        self.assertEqual(scope.assets, ["*.example.com"])
+        self.assertEqual(scope.exclusions, ["admin.example.com"])
+        self.assertTrue(scope.is_in_scope("api.example.com"))
+        self.assertFalse(scope.is_in_scope("admin.example.com"))
+
+    def test_non_object_scope_json_is_rejected(self):
+        with self.assertRaises(ValueError):
+            parse_scope('["*.example.com"]')
+
 
 if __name__ == "__main__":
     unittest.main()
